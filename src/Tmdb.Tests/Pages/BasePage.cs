@@ -1,6 +1,5 @@
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
-using SeleniumExtras.WaitHelpers;
 using System;
 
 namespace Tmdb.Tests.Pages
@@ -16,7 +15,17 @@ namespace Tmdb.Tests.Pages
             Wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
         }
 
-        protected IWebElement El(By by) => Wait.Until(ExpectedConditions.ElementIsVisible(by));
+        protected IWebElement El(By by) => Wait.Until(d =>
+        {
+            try
+            {
+                var e = d.FindElement(by);
+                return e.Displayed ? e : null;
+            }
+            catch (NoSuchElementException) { return null; }
+            catch (StaleElementReferenceException) { return null; }
+        });
+
         protected void Click(By by) => El(by).Click();
         protected void Type(By by, string text, bool clear = true)
         {
