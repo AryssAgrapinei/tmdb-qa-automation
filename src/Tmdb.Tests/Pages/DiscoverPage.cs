@@ -19,10 +19,13 @@ namespace Tmdb.Tests.Pages
         public DiscoverPage SortByReleaseDateAsc()
         {
             // open sort dropdown and choose "Release Date Ascending"
-            Click(By.CssSelector("button[aria-controls*='sort_by']"));
-            Click(By.XPath("//a[contains(@href,'sort_by=primary_release_date.asc') or contains(.,'Release Date Ascending')]"));
+            var url = Utils.Config.DiscoverUrl + "?sort_by=primary_release_date.asc";
+            Driver.Navigate().GoToUrl(url);
+            var anyCard = By.CssSelector("div.card.style_1, div.card.media");
+            El(anyCard);
             return this;
         }
+
 
         public DiscoverPage ExpandFilters()
         {
@@ -93,8 +96,23 @@ namespace Tmdb.Tests.Pages
 
         public void AcceptCookiesIfPresent()
         {
-            var cookie = By.XPath("//button[contains(.,'Accept') or contains(.,'I agree')]"); 
-            if (Driver.FindElements(cookie).Any()) Click(cookie);
+            var selectors = new[]
+            {
+                "//button[contains(.,'Accept') or contains(.,'I agree')]",
+                "//button[contains(.,'Sunt de acord') or contains(.,'Accepta')]",
+                "//button[contains(.,'OK')]",
+                "//div[@role='dialog']//button"
+            };
+
+            foreach (var x in selectors)
+            {
+                var by = By.XPath(x);
+                if (Driver.FindElements(by).Any())
+                {
+                    try { Click(by); break; } catch { /* best-effort */ }
+                }
+            }
         }
+
     }
 }

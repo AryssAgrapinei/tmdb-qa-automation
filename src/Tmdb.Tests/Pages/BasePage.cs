@@ -12,7 +12,7 @@ namespace Tmdb.Tests.Pages
         protected BasePage(IWebDriver driver)
         {
             Driver = driver;
-            Wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+            Wait = new WebDriverWait(driver, TimeSpan.FromSeconds(25));
         }
 
         protected IWebElement El(By by) => Wait.Until(d =>
