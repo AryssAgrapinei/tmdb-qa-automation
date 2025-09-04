@@ -41,12 +41,11 @@ namespace Tmdb.Tests.Tests
         [Test]
         public async Task Filters_ByReleaseDateAsc_Genres_DateRange_ThenValidate()
         {
+            var map = await _api.GetGenresAsync();
+            var genreIds = map.Where(kv => _genres.Contains(kv.Value)).Select(kv => kv.Key);
+            var csv = string.Join(",", genreIds);
             var discover = new DiscoverPage(_driver)
-                .Open()
-                .SortByReleaseDateAsc()
-                .ExpandFilters()
-                .SelectGenres(_genres)
-                .SetDateRange(_from, _to);
+                .OpenWithFilters("primary_release_date.asc", csv, _from, _to);
 
             var list = discover.Results().VisibleMovies();
 
@@ -79,7 +78,6 @@ namespace Tmdb.Tests.Tests
             new DiscoverPage(_driver)
                 .Open()
                 .SortByReleaseDateAsc()
-                .ExpandFilters()
                 .SetDateRangeByCalendar(_from, _to)
                 .SetUserScoreMin(70);
 

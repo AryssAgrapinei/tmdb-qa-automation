@@ -27,12 +27,22 @@ namespace Tmdb.Tests.Pages
         }
 
 
-        public DiscoverPage ExpandFilters()
+        public DiscoverPage OpenWithFilters(string sortBy, string withGenresCsv, DateTime from, DateTime to)
         {
-            var filterBtn = By.XPath("//button[contains(.,'Filters') or contains(.,'Filter')]"); 
-            if (Driver.FindElements(filterBtn).Any()) Click(filterBtn);
+            // Query string navigation
+            var url = $"{Utils.Config.DiscoverUrl}?sort_by={sortBy}"
+                    + (string.IsNullOrWhiteSpace(withGenresCsv) ? "" : $"&with_genres={withGenresCsv}")
+                    + $"&primary_release_date.gte={from:yyyy-MM-dd}"
+                    + $"&primary_release_date.lte={to:yyyy-MM-dd}";
+
+            Driver.Navigate().GoToUrl(url);
+            AcceptCookiesIfPresent();
+
+            // waiting for results
+            El(By.CssSelector("div.card.style_1, div.card.media"));
             return this;
         }
+
 
         public DiscoverPage SelectGenres(params string[] genres)
         {
