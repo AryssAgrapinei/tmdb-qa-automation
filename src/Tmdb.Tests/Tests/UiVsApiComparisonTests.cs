@@ -26,40 +26,34 @@ namespace Tmdb.Tests.Tests
             Config.RequireApiKeyOrIgnore();
             _api = new TmdbClient(Config.ApiKey);
         }
-
-        [SetUp]
-        public void SetUp() => _driver = DriverFactory.Create();
-
-        [TearDown]
-        public void TearDown()
-        {
-            Screenshotter.Save(_driver, "UiVsApi");
-            _driver.Quit();
-        }
+        [SetUp] public void SetUp() => _driver = DriverFactory.Create();
+        [TearDown] public void TearDown() { Screenshotter.Save(_driver, "UiVsApi"); _driver.Quit(); }
 
         [Test]
-        public async Task Discover_UiFirstPage_ShouldMatch_ApiFirstPage()
+        public async Task Discover_UiFirstPage_ShouldMatch_ApiFirstPages()
         {
-            // UI & API query string
+            // gen ids din API
             var map = await _api.GetGenresAsync();
             var genreIds = map.Where(kv => _genres.Contains(kv.Value)).Select(kv => kv.Key);
             var csv = string.Join(",", genreIds);
 
-            // UI: open page with parameters
+            // UI cu filtre in URL
             var ui = new DiscoverPage(_driver)
                 .OpenWithFilters("primary_release_date.asc", csv, _from, _to)
                 .Results().VisibleMovies();
 
             ui.Should().NotBeEmpty();
 
-            // API: same filtering
-            var api = await _api.DiscoverAsync(csv, _from, _to, "primary_release_date.asc", null, page: 1);
+            // API: ia primele 3 pagini pentru a acoperi variatiile de paginare UI
+            var api1 = await _api.DiscoverAsync(csv, _from, _to, "primary_release_date.asc", null, page: 1);
+            var api2 = await _api.DiscoverAsync(csv, _from, _to, "primary_release_date.asc", null, page: 2);
+            var api3 = await _api.DiscoverAsync(csv, _from, _to, "primary_release_date.asc", null, page: 3);
 
-            // movie ids comparison
+            var apiIds = api1.Results.Concat(api2.Results).Concat(api3.Results)
+                                     .Select(m => m.Id).ToHashSet();
+
             var uiIds  = ui.Select(m => m.Id).ToHashSet();
-            var apiIds = api.Results.Select(m => m.Id).ToHashSet();
-
-            uiIds.Should().BeSubsetOf(apiIds, "UI should reflect discover results for the same filters (page 1)");
+            uiIds.Should().BeSubsetOf(apiIds, "UI should reflect discover results for the same filters (first pages)");
         }
     }
 }
